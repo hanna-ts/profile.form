@@ -1,76 +1,1408 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link type="text/css" rel="stylesheet" href="./style.css">  
-    <title>Паспортисты</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<title>Единая карточка → Формы 19 / 24 / 20</title>
+<style>
+  :root{
+    --paper:#ffffff;
+    --paper-line:#3B3630;
+    --ink:#26231F;
+    --muted:#7A7267;
+    --accent:#8B2F2F;
+    --accent-soft:#E9D8CE;
+    --panel:#edf3ff;
+    --ok:#3F6B4A;
+    --serif:"DejaVu Serif", serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --mono:"Courier New",monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:var(--panel);
+  }
+  .app{
+    display:grid;
+    grid-template-columns: 420px 1fr;
+    gap:0;
+    min-height:100vh;
+  }
+  @media (max-width: 980px){
+    .app{grid-template-columns: 1fr;}
+  }
+
+  /* ---------- LEFT: FORM ---------- */
+  .form-col{
+    --form-blue:#1e5bb8;
+    --form-blue-dark:#174b9b;
+    --form-blue-soft:#edf3ff;
+    background:#fff;
+    border-right:1px solid #e2eaf7;
+    padding:24px 22px 80px;
+    overflow-y:auto;
+    max-height:100vh;
+    position:relative;
+    isolation:isolate;
+  }
+  .form-col::before{
+    content:"";
+    position:absolute;
+    top:10px; left:8px;
+    width:92px; height:92px;
+    background-image:radial-gradient(circle, rgba(30,91,184,.28) 1.4px, transparent 1.6px);
+    background-size:10px 10px;
+    -webkit-mask-image:radial-gradient(ellipse at 28% 28%, #000 20%, transparent 76%);
+    mask-image:radial-gradient(ellipse at 28% 28%, #000 20%, transparent 76%);
+    pointer-events:none;
+    z-index:-1;
+  }
+  .brand{
+    margin-bottom:22px;
+  }
+  .brand h1{
+    font-family:var(--sans); font-size:18px; font-weight:700; color:#18315b; margin:0; letter-spacing:0;
+  }
+  .brand p{margin:4px 0 0; font-size:12px; line-height:1.45; color:#687991;}
+
+  .shared-note{
+    margin:14px 0 18px; font-size:11.5px; color:var(--muted);
+    background:var(--accent-soft); border-left:3px solid var(--accent);
+    padding:8px 10px; line-height:1.4; border-radius:2px;
+  }
+
+  fieldset{
+    border:1px solid #e6ebf4; border-radius:12px; margin:0 0 14px; padding:13px 14px 14px;
+    background:#fff;
+  }
+  legend{
+    font-family:var(--sans); font-size:12px; font-weight:700; color:#2458a6;
+    padding:0 7px; text-transform:uppercase; letter-spacing:.45px;
+  }
+  .sub-heading{
+    font-size:11.5px; font-weight:700; color:#536b8e; margin:6px 0 4px;
+    text-transform:uppercase; letter-spacing:.3px; border-bottom:1px dashed #dce5f3; padding-bottom:3px;
+  }
+  .sub-heading-indent{margin-top:20px;}
+  .sub-block{padding-left:10px;}
+  .row{display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap;}
+  .row.nowrap{flex-wrap:nowrap;}
+  .field{flex:1 1 120px; display:flex; flex-direction:column; gap:5px; min-width:0;}
+  .field.small{flex:1 1 60px;}
+  .form-col input[type=text], .form-col input[type=date], .form-col select, .form-col textarea{
+    width:100%; box-sizing:border-box;
+  }
+  .form-col label{font-size:11px; color:#5d6d85; font-weight:500;}
+  .form-col input[type=text], .form-col input[type=date], .form-col select, .form-col textarea{
+    min-height:39px; border:1px solid #dce4f0; border-radius:8px; padding:8px 10px; font-size:13px;
+    font-family:var(--sans); background:#f8faff; color:#202d42; transition:border-color .15s, box-shadow .15s, background .15s;
+  }
+  .form-col input:focus, .form-col select:focus, .form-col textarea:focus{
+    outline:none; border-color:var(--form-blue); background:#fff; box-shadow:0 0 0 3px rgba(30,91,184,.13);
+  }
+  .form-col input::placeholder, .form-col textarea::placeholder{color:#9aa8bb;}
+  .field-warn{
+    font-size:11px; color:var(--accent); margin-top:2px; line-height:1.25; display:none;
+  }
+  .field-warn.visible{display:block;}
+  input.input-invalid{border-color:var(--accent) !important; background:#fff5f5 !important;}
+  .date-input-wrap{
+    position:relative; display:flex; align-items:center; width:100%;
+  }
+  .date-input-wrap input[type=text]{
+    padding-right:28px; width:100%;
+  }
+  .date-calendar-icon{
+    position:absolute; right:7px; pointer-events:none; font-size:14px; line-height:1;
+    opacity:0.75;
+  }
+  .date-picker-native{
+    position:absolute; right:2px; top:2px; bottom:2px; width:26px;
+    opacity:0; cursor:pointer; border:none; padding:0; margin:0;
+  }
+  .radio-group{display:flex; gap:8px; flex-wrap:wrap; font-size:12.5px; margin-top:2px;}
+  .form-col .radio-group label{
+    display:flex; align-items:center; gap:6px; color:#31445f; font-size:12px; cursor:pointer;
+    border:1px solid #e1e9f5; border-radius:8px; background:#f8faff; padding:7px 9px;
+  }
+  .form-col input[type=radio], .form-col input[type=checkbox]{accent-color:#1e5bb8;}
+
+  .children-row{display:flex; gap:6px; margin-bottom:6px; align-items:center;}
+  .children-row input{flex:1;}
+  .children-row .g{width:52px;flex:none;}
+  .children-row .d{width:120px;flex:none;}
+  .btn-mini{
+    border:1px dashed #b7c9e6; background:#f8faff; color:#2458a6; border-radius:7px;
+    padding:5px 9px; font-size:12px; cursor:pointer;
+  }
+  .btn-mini:hover{border-color:#1e5bb8; color:#174b9b; background:#edf3ff;}
+  button.remove{border:none;background:none;color:#b04a4a;font-size:15px;cursor:pointer;flex:none;padding:2px 6px;}
+
+
+
+  /* ---------- RIGHT: PREVIEW ---------- */
+  .preview-col{padding:24px 28px 60px; background:#edf3ff;}
+  .tabs{display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;}
+  .tab{
+    padding:8px 16px; border-radius:20px; border:1px solid #d8e4f6; background:#fff;
+    font-size:13px; cursor:pointer; font-family:var(--sans); font-weight:600; color:#435674;
+    transition:background .15s, border-color .15s, color .15s;
+  }
+  .tab:hover:not(.active){background:#f6f9ff; border-color:#a9c1e6; color:#174b9b;}
+  .tab.active{background:#1e5bb8; border-color:#1e5bb8; color:#fff;}
+  .print-selection{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 14px;
+    max-width:760px; margin:0 auto 18px; padding:10px 12px;
+    border:1px solid #d8e4f6; border-radius:12px; background:rgba(255,255,255,.82);
+    color:#435674; font-size:12px;
+  }
+  .print-selection-forms, .print-selection-actions{display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px;}
+  .print-selection-actions{margin-left:auto; justify-content:flex-end;}
+  .print-selection-title{font-weight:600;}
+  .print-selection label{display:flex; align-items:center; gap:5px; color:#435674; font-size:12px; cursor:pointer; white-space:nowrap;}
+  .print-selection input{margin:0; accent-color:#1e5bb8;}
+  .print-btn{
+    background:#1e5bb8; color:#fff; border:none; border-radius:20px;
+    padding:8px 16px; font-size:13px; cursor:pointer; font-weight:600;
+    transition:background .15s;
+  }
+  .print-btn:hover{background:#174b9b;}
+  .print-btn:disabled{opacity:.55; cursor:not-allowed;}
+
+  .sheet{
+    background:var(--paper); max-width:760px; margin:0 auto; padding:34px 38px;
+    border:none; box-shadow:none; position:relative;
+  }
+  .sheet::before{
+    content:attr(data-code); position:absolute; top:14px; right:20px;
+    font-family:var(--serif); font-size:13px; color:var(--muted);
+  }
+  .doc-title{
+    font-family:var(--serif); font-size:16px; font-weight:700; text-align:center;
+    margin:0 0 14px; letter-spacing:1px; text-transform:uppercase;
+  }
+  table.doc{width:100%; border:1px solid var(--paper-line); border-collapse:collapse; table-layout:fixed; font-family:"DejaVu Serif", serif; font-size:14.5px;}
+  table.doc td, table.doc th{border:1px solid var(--paper-line); padding:3px 7px 4px; vertical-align:middle; font-family:"DejaVu Serif", serif;}
+  #tbl-f24-p1 td:not(.doc-header-title):not(.doc-header-code):not(.kp){padding-top:4.2px !important; padding-bottom:5.1px !important;}
+  #tbl-f24-p1 td.doc-header-title{padding:22px 10px 23px;}
+  #tbl-f19-p1, #tbl-f19-p2, #tbl-f20-p1, #tbl-f20-p2, #tbl-f24-p1, #tbl-f24-p2{width:620px; margin-left:auto; margin-right:auto;}
+  #tbl-f24-p2 .children-mini td{padding-top:8px; padding-bottom:9px;}
+  table.doc td.label{width:26%; color:#26231F; font-size:13.5px; vertical-align:middle; font-family:"DejaVu Serif", serif; background:#26231f3d;}
+  table.doc td.label[rowspan]{background:none;}
+  table.doc td.label-30{width:30%;}
+  table.doc td.sub{width:20%; color:#4a453d; font-size:12.5px; vertical-align:middle; font-family:"DejaVu Serif", serif; background:#26231f3d;}
+  table.doc td.sub-label{font-size:11.5px; color:#000; font-style:italic; border-top:none; text-align:center; padding:1px 7px; line-height:1.1; font-family:"DejaVu Serif", serif; background:#26231f3d;}
+  table.doc .val{font-family:"Times New Roman", Times, serif; font-size:17px; font-weight:700;}
+  table.doc .opt{font-weight:400; color:#9a9284; font-family:"DejaVu Serif", serif;}
+  table.doc td.opt-center{text-align:center;}
+  table.doc td.opt-center .opt{color:#000;}
+  table.doc .opt.chosen{font-family:"Times New Roman", Times, serif; font-size:17px; font-weight:700; color:var(--ink); text-decoration:underline;}
+  .section-gap td{border:none; height:4px; padding:0;}
+  .empty-hint{color:#c7bfae; font-style:italic; font-weight:400; font-family:"Times New Roman", Times, serif;}
+
+  table.doc td.doc-header-code{width:10%; text-align:center; font-weight:700; font-size:32px; font-family:"DejaVu Serif", serif;}
+  table.doc td.doc-header-title{text-align:center; font-weight:700; text-transform:uppercase; letter-spacing:.5px; font-size:19px; padding:9px 10px 10px; font-family:"DejaVu Serif", serif;}
+  table.doc td.doc-header-title small{display:block; font-weight:400; text-transform:none; font-size:13px; letter-spacing:0; margin-top:2px; font-family:"DejaVu Serif", serif;}
+  table.doc td.center-org{
+    text-align:center; font-weight:700; font-size:17px;
+    font-family:"Times New Roman", Times, serif;
+    white-space:pre-wrap; word-break:break-word; overflow-wrap:break-word;
+  }
+  table.doc td.sub-label-center{font-size:11.5px; color:#000; font-style:italic; border-top:none; text-align:center; padding:1px 7px; line-height:1.1; font-family:"DejaVu Serif", serif; background:#26231f3d;}
+  table.doc td.sub-label-compact{font-size:11.5px; color:#000; font-style:italic; border-top:none; text-align:center; padding:1px 7px; line-height:1.1; font-family:"DejaVu Serif", serif; background:#26231f3d;}
+  .stk-label{font-size:11px; color:var(--muted); font-style:italic; line-height:1.1; font-family:"DejaVu Serif", serif; background:#26231f3d;}
+  .stk-val{font-family:"Times New Roman", Times, serif; font-size:17px; font-weight:700; line-height:1.3;}
+  table.doc td.id-cell{padding:0;}
+  table.doc td:has(> .id-table){padding:0;}
+  table.doc .id-table{
+    width:100%; height:100%; border-collapse:collapse; table-layout:fixed; margin:0; border:none;
+  }
+  table.doc .id-table td{
+    border:none; border-right:1px solid var(--paper-line);
+    padding:0; text-align:center; vertical-align:middle;
+    font-family:"Times New Roman", Times, serif;
+    font-size:17px; font-weight:700; height:26px;
+  }
+  table.doc .id-table td:last-child{
+    border-right:none;
+  }
+  table.doc td.split-cell{padding:0;}
+  table.doc .split-table{
+    width:100%; height:100%; border-collapse:collapse; table-layout:fixed; margin:0; border:none;
+  }
+  table.doc .split-table td{
+    border:none; border-right:1px solid var(--paper-line);
+    vertical-align:middle;
+  }
+  table.doc .split-table td:last-child{
+    border-right:none;
+  }
+  table.doc .split-table td.sub{
+    font-size:12.5px; color:#4a453d; text-align:left; padding:2px 6px 3px;
+    font-family:"DejaVu Serif", serif; background:#26231f3d;
+  }
+  table.doc .split-table td.val{
+    font-family:"Times New Roman", Times, serif;
+    font-size:17px; font-weight:700; padding:2px 5px 3px;
+  }
+  table.doc td:has(> .children-mini){padding:0;}
+  table.doc .children-mini{width:100%; border-collapse:collapse; margin:0;}
+  table.doc .children-mini td{
+    border:1px solid var(--paper-line); padding:2px 6px 3px; font-size:17px;
+    font-family:"Times New Roman", Times, serif;
+  }
+  table.doc .children-mini th{
+    border:1px solid var(--paper-line); padding:15px 6px; font-size:12.5px; font-weight:700;
+    font-family:"DejaVu Serif", serif; background:#26231f3d;
+  }
+  table.doc td.note{font-size:11.5px; font-style:normal; color:#000; font-family:"DejaVu Serif", serif;}
+
+  .form-actions{
+    display:flex; flex-direction:column; align-items:stretch; gap:10px; margin-top:16px;
+    position:relative; isolation:isolate; padding-bottom:30px;
+  }
+  .form-actions::after{
+    content:"";
+    position:absolute;
+    right:5px; bottom:0;
+    width:88px; height:54px;
+    background-image:radial-gradient(circle, rgba(30,91,184,.28) 1.4px, transparent 1.6px);
+    background-size:10px 10px;
+    -webkit-mask-image:radial-gradient(ellipse at 72% 72%, #000 20%, transparent 76%);
+    mask-image:radial-gradient(ellipse at 72% 72%, #000 20%, transparent 76%);
+    pointer-events:none;
+    z-index:-1;
+  }
+  .form-actions .btn{flex:none;}
+  .btn{
+    flex:1; border:none; border-radius:6px; padding:10px 14px; font-size:13px; cursor:pointer;
+    font-family:var(--sans); font-weight:600; transition:background .15s, color .15s;
+    text-align:center;
+  }
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-primary:hover{background:#732626;}
+  .btn-secondary{background:#edf3ff; color:#174b9b; border:1px solid #d8e4f6;}
+  .btn-secondary:hover{background:#e2ecfc;}
+  .keep-opts{display:flex; flex-direction:column; justify-content:center; gap:8px;}
+  .form-col .keep-opt{display:flex; align-items:center; gap:7px; font-size:12px; color:#4f6079; cursor:pointer;}
+  .form-col .keep-opt input{margin:0;}
+
+  .ac-dropdown{
+    list-style:none; margin:0; padding:4px 0;
+    background:#fff; border:1px solid #d8d2c4; border-radius:4px;
+    box-shadow:0 4px 14px rgba(0,0,0,.13); max-height:200px; overflow-y:auto;
+    position:fixed; z-index:9999;
+  }
+  .ac-item{
+    padding:7px 11px; font-size:13px; cursor:pointer;
+    font-family:var(--sans); color:var(--ink); white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  .ac-item:hover,.ac-item.focused{background:var(--accent-soft);}
+  .ac-spinner{
+    padding:7px 11px; font-size:12px; color:var(--muted); font-style:italic;
+  }
+
+  .sheet-page-break{
+    margin:22px -38px; height:30px; background:#edf3ff;
+    border:none; position:relative;
+  }
+  .sheet-page-break::after{
+    content:"Разрыв страницы"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    font-size:11px; color:var(--muted); font-family:var(--sans);
+  }
+
+@media print{
+    @page{size:A6 portrait; margin:5mm;}
+    body, .app, .preview-col, .sheet{background:#fff !important;}
+    table.doc{page-break-inside:avoid; break-inside:avoid;}
+    .form-col, .tabs, .print-selection, .print-btn{display:none !important;}
+    .preview-col{padding:0; background:transparent;}
+    .app{display:block;}
+    .sheet{box-shadow:none; border:none; margin:0; width:620px; max-width:none; padding:24px 0 0; zoom:.57;}
+    .sheet::before{display:block; top:2px; right:0;}
+    .sheet:not(.print-selected){display:none !important;}
+    .sheet.print-selected{display:block !important;}
+    .sheet.print-selected-after{page-break-before:always; break-before:page;}
+    .sheet-page-break{page-break-before:always; break-before:page; margin:0; border:none; height:0; background:none;}
+    .sheet-page-break::after{display:none;}
+  }
+</style>
 </head>
 <body>
-    <div class="container">
-      <div class="container__checkboxes">
-        <div class="container__checkbox">
-          
-          <fieldset class="checkbox__item">
-            <legend class="title">Тип регистрации</legend>
-            <div>
-              <input type="checkbox" id="registration" name="registration" checked />
-              <label for="registration">По месту жительства</label>
-            </div>
-            <div>
-              <input type="checkbox" id="reside" name="reside" checked />
-              <label for="reside">По месту пребывания</label>
-            </div>
-          </fieldset>
-        </div>
-        <div class="container__checkbox">
-          <fieldset class="checkbox__item">
-            <legend class="title">Выбытие</legend>
-            <div>
-              <input type="checkbox" id="region" name="region" checked />
-              <label for="region">По области</label>
-            </div>
-            <div>
-              <input type="checkbox" id="city" name="city" checked/>
-              <label for="city">По Минску</label>
-            </div>
-          </fieldset>
-        </div>
 
+<div class="app">
+
+  <!-- ============ LEFT: INPUT FORM ============ -->
+  <div class="form-col">
+    <div class="brand">
+      <div>
+        <h1>Единая карточка учёта</h1>
+        <p>Заполните один раз — данные разойдутся по трём формам</p>
       </div>
-
-      <div class="container__items">
-        <form class="items">
-          <div class="item">
-           
-            <legend class="title">Индефикационный номер</legend>
-            <input class="input__id" type="txr" id="id" name="id" checked />
-          
-
-           </div>
-           <div class="item">
-            <p class="title">ФИО</p>
-            <div class="item__name">
-              <label for="fname">Фамилия</label>
-              <input type="text" id="fname" name="fname"><br><br>
-              <label for="sname">Имя</label>
-              <input type="text" id="sname" name="sname"><br><br>
-              <label for="lname">Отчество</label>
-              <input type="text" id="lname" name="lname"><br><br>
-            </div>
-           </div>
-        </form>
-      </div>
-          
-          <div class="container__tables"></div>
-          <button class="button">Печать</button>
-          <button class="button">Очистить</button>
     </div>
 
+    <fieldset>
+      <legend>ФИО и рождение</legend>
+      <div class="row">
+        <div class="field"><label>Фамилия</label><input type="text" id="surname"></div>
+        <div class="field"><label>Имя</label><input type="text" id="firstname"></div>
+        <div class="field"><label>Отчество</label><input type="text" id="patronymic"></div>
+      </div>
+      <div class="row nowrap">
+        <div class="field small"><label>День</label><input type="text" id="birthDay" placeholder="ДД" maxlength="2" inputmode="numeric"></div>
+        <div class="field small"><label>Месяц</label><input type="text" id="birthMonth" placeholder="ММ" maxlength="2" inputmode="numeric"></div>
+        <div class="field small"><label>Год</label><input type="text" id="birthYear" placeholder="ГГГГ" maxlength="4" inputmode="numeric"></div>
+      </div>
+      <div class="row" style="gap:0;">
+        <div class="field"><label>Пол</label>
+          <div class="radio-group">
+            <label><input type="radio" name="gender" value="м"> муж.</label>
+            <label><input type="radio" name="gender" value="ж"> жен.</label>
+          </div>
+        </div>
+        <div class="field"><label>Гражданство</label><input type="text" id="citizenship"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Область/край</label><input type="text" id="birthRegion"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Район</label><input type="text" id="birthDistrict"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Город/пгт</label><input type="text" id="birthCity"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Село/деревня</label><input type="text" id="birthVillage"></div>
+      </div>
+    </fieldset>
 
-    <script src="./script.js"></script>
+    <fieldset>
+      <legend>Паспорт</legend>
+      <div class="row">
+        <div class="field">
+          <label>Идентификационный номер</label>
+          <input type="text" id="idNumber" maxlength="14" placeholder="14 знаков (цифры и латинские буквы)">
+          <div class="field-warn" id="idNumberWarn"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field small"><label>Серия</label><input type="text" id="passSeries"></div>
+        <div class="field"><label>Номер</label><input type="text" id="passNumber"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Кем выдан</label><textarea id="passIssuer" rows="2" style="resize:vertical;" placeholder="1-я строка (Enter для переноса на 2-ю)"></textarea></div>
+      </div>
+      <div class="row nowrap">
+        <div class="field small"><label>День</label><input type="text" id="passDay" placeholder="ДД" maxlength="2" inputmode="numeric"></div>
+        <div class="field small"><label>Месяц</label><input type="text" id="passMonth" placeholder="ММ" maxlength="2" inputmode="numeric"></div>
+        <div class="field small"><label>Год</label><input type="text" id="passYear" placeholder="ГГГГ" maxlength="4" inputmode="numeric"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Новое место жительства (куда)</legend>
+      <div class="row">
+        <div class="field"><label>Район</label><input type="text" id="newDistrict"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Город/пгт</label><input type="text" id="newCity"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Улица</label><input type="text" id="newStreet"></div>
+      </div>
+      <div class="row nowrap">
+        <div class="field small"><label>Дом</label><input type="text" id="newHouse"></div>
+        <div class="field small"><label>Корпус</label><input type="text" id="newKorpus"></div>
+        <div class="field small"><label>Квартира</label><input type="text" id="newFlat"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Указать орган, оформивший регистрацию</label><input type="text" id="newRuvd" value="Советское РУВД г. Минска"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Прежнее место жительства (откуда)</legend>
+      <div class="row">
+        <div class="field"><label>Область/край</label><input type="text" id="oldRegion"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Район</label><input type="text" id="oldDistrict"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Город/пгт</label><input type="text" id="oldCity"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Село/деревня</label><input type="text" id="oldVillage"></div>
+      </div>
+
+      <div class="sub-heading sub-heading-indent">По Минску</div>
+      <div class="row sub-block">
+        <div class="field"><label>Улица</label><input type="text" id="oldStreetMinsk"></div>
+      </div>
+      <div class="row sub-block nowrap">
+        <div class="field small"><label>Дом</label><input type="text" id="oldHouseMinsk"></div>
+        <div class="field small"><label>Корпус</label><input type="text" id="oldKorpusMinsk"></div>
+        <div class="field small"><label>Квартира</label><input type="text" id="oldFlatMinsk"></div>
+      </div>
+
+      <div class="sub-heading sub-heading-indent">По области</div>
+      <div class="row sub-block">
+        <div class="field"><label>Улица</label><input type="text" id="oldStreetOblast"></div>
+      </div>
+      <div class="row sub-block nowrap">
+        <div class="field small"><label>Дом</label><input type="text" id="oldHouseOblast"></div>
+        <div class="field small"><label>Корпус</label><input type="text" id="oldKorpusOblast"></div>
+        <div class="field small"><label>Квартира</label><input type="text" id="oldFlatOblast"></div>
+      </div>
+      <div class="row sub-block">
+        <div class="field"><label>РУВД / орган регистрации (по области)</label><input type="text" id="oldRuvd"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Цель приезда/выезда</legend>
+      <div class="row">
+        <div class="field"><label>Цель приезда/выезда</label><input type="text" id="purpose" placeholder="напр. к матери"></div>
+        <div class="field small"><label>Срок</label><input type="text" id="purposeTerm" placeholder="постоянно"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Другая цель (если применимо)</label><input type="text" id="purposeOtherText"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Работа</legend>
+      <div class="row">
+        <div class="field"><label>Где и кем работает / работал</label><textarea id="workPlace" rows="2" style="resize:vertical;" placeholder="1-я строка (Enter для переноса на 2-ю)"></textarea></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Листок составлен</legend>
+      <div class="row" style="align-items:flex-end;">
+        <div class="field"><label>ФИО / подпись должностного лица</label><input type="text" id="compiledByName"></div>
+        <div class="field small">
+          <label>Дата</label>
+          <div class="date-input-wrap">
+            <input type="text" id="compiledDate" placeholder="ДД.ММ.ГГГГ" maxlength="10" inputmode="numeric">
+            <span class="date-calendar-icon" aria-hidden="true">📅</span>
+            <input type="date" id="compiledDatePickerNative" class="date-picker-native" aria-label="Выбрать дату в календаре" tabindex="-1">
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="form-actions">
+      <div class="keep-opts">
+        <label class="keep-opt"><input type="checkbox" id="keepNew"> Сохранить новое место жительства (куда)</label>
+        <label class="keep-opt"><input type="checkbox" id="keepOld"> Сохранить прежнее место жительства (откуда)</label>
+      </div>
+      <button type="button" class="btn btn-secondary" id="clearBtn">Очистить форму</button>
+    </div>
+  </div>
+
+  <!-- ============ RIGHT: LIVE PREVIEW ============ -->
+  <div class="preview-col">
+    <div class="tabs">
+      <button class="tab active" data-tab="f19">Форма 19</button>
+      <button class="tab" data-tab="f24">Форма 24</button>
+      <button class="tab" data-tab="f20">Форма 20</button>
+    </div>
+    <div class="print-selection" role="group" aria-label="Выберите формы для печати">
+      <div class="print-selection-forms">
+        <span class="print-selection-title">Печатать:</span>
+        <label><input type="checkbox" data-print-form="f19" checked>Форма 19</label>
+        <label><input type="checkbox" data-print-form="f24">Форма 24</label>
+        <label><input type="checkbox" data-print-form="f20">Форма 20</label>
+      </div>
+      <div class="print-selection-actions">
+        <button class="print-btn" id="printBtn">Печать</button>
+        <label><input type="checkbox" id="printAllForms">Распечатать все формы</label>
+      </div>
+    </div>
+
+    <div class="sheet print-target" data-code="Форма 19" id="sheet-f19">
+      <table class="doc" id="tbl-f19-p1"></table>
+      <div class="sheet-page-break"></div>
+      <table class="doc" id="tbl-f19-p2"></table>
+    </div>
+
+    <div class="sheet" data-code="Форма 24" id="sheet-f24" style="display:none;">
+      <table class="doc" id="tbl-f24-p1"></table>
+      <div class="sheet-page-break"></div>
+      <table class="doc" id="tbl-f24-p2"></table>
+    </div>
+
+    <div class="sheet" data-code="Форма 20" id="sheet-f20" style="display:none;">
+      <table class="doc" id="tbl-f20-p1"></table>
+      <div class="sheet-page-break"></div>
+      <table class="doc" id="tbl-f20-p2"></table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ids = [
+  "surname","firstname","patronymic","birthDay","birthMonth","birthYear",
+  "birthRegion","birthDistrict","birthCity","birthVillage","citizenship",
+  "passSeries","passNumber","passIssuer","passDay","passMonth","passYear",
+  "oldRegion","oldDistrict","oldCity","oldVillage",
+  "oldStreetMinsk","oldHouseMinsk","oldKorpusMinsk","oldFlatMinsk",
+  "oldStreetOblast","oldHouseOblast","oldKorpusOblast","oldFlatOblast","oldRuvd","livedSince",
+  "newRegion","newDistrict","newCity","newVillage","newStreet","newHouse","newKorpus","newFlat","newRuvd","arrivalDate",
+  "purpose","purposeTerm","purposeOtherText","workPlace",
+  "movedOldStreet","movedOldHouse","movedOldKorpus","movedOldFlat",
+  "movedNewStreet","movedNewHouse","movedNewKorpus","movedNewFlat",
+  "nameChangedFrom","otherReasons","idNumber","compiledByName","compiledDate"
+];
+const selects = ["education","marital"];
+const radioGroups = ["gender","purposeCode","withSpouse"];
+
+let children = []; // {fio, gender, date}
+
+function val(id){ return (document.getElementById(id)?.value || "").trim(); }
+function radioVal(name){
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : "";
+}
+function cell(txt){ return txt && txt.length ? esc(txt) : '&nbsp;'; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function optSpan(label, chosenVal, myVal){
+  const cls = chosenVal === myVal ? "opt chosen" : "opt";
+  return `<span class="${cls}">${esc(label)}</span>`;
+}
+
+function collectData(){
+  const d = {};
+  ids.forEach(id => d[id] = val(id));
+  selects.forEach(id => { const el = document.getElementById(id); d[id] = el ? el.value : ""; });
+  radioGroups.forEach(g => d[g] = radioVal(g));
+  d.children = children.slice();
+  // resolve which old-address sub-section (Minsk or Oblast) is actually filled in
+  const minskFilled = d.oldStreetMinsk || d.oldHouseMinsk || d.oldKorpusMinsk || d.oldFlatMinsk;
+  if(minskFilled){
+    d.oldStreet = d.oldStreetMinsk; d.oldHouse = d.oldHouseMinsk;
+    d.oldKorpus = d.oldKorpusMinsk; d.oldFlat = d.oldFlatMinsk;
+  } else {
+    d.oldStreet = d.oldStreetOblast; d.oldHouse = d.oldHouseOblast;
+    d.oldKorpus = d.oldKorpusOblast; d.oldFlat = d.oldFlatOblast;
+  }
+  return d;
+}
+
+function fillData(d){
+  ids.forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = d[id] || ""; });
+  selects.forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = d[id] || ""; });
+  radioGroups.forEach(g => {
+    const v = d[g] || "";
+    document.querySelectorAll(`input[name="${g}"]`).forEach(el => el.checked = (el.value === v));
+  });
+  children = (d.children || []).slice();
+  renderChildrenInputs();
+  renderPreviews();
+}
+
+function childRowHtml(idx, c){
+  return `<div class="children-row" data-idx="${idx}">
+    <input type="text" class="c-fio" placeholder="ФИО ребёнка" value="${esc(c.fio||'')}">
+    <input type="text" class="c-g g" placeholder="пол" value="${esc(c.gender||'')}">
+    <input type="text" class="c-d d" placeholder="дата рожд." value="${esc(c.date||'')}">
+    <button type="button" class="remove" title="удалить">×</button>
+  </div>`;
+}
+function renderChildrenInputs(){
+  const box = document.getElementById("childrenList");
+  if(!box) return;
+  box.innerHTML = children.map((c,i)=>childRowHtml(i,c)).join("");
+  box.querySelectorAll(".children-row").forEach(row=>{
+    const idx = +row.dataset.idx;
+    row.querySelector(".c-fio").addEventListener("input", e=>{children[idx].fio=e.target.value; renderPreviews();});
+    row.querySelector(".c-g").addEventListener("input", e=>{children[idx].gender=e.target.value; renderPreviews();});
+    row.querySelector(".c-d").addEventListener("input", e=>{children[idx].date=e.target.value; renderPreviews();});
+    row.querySelector(".remove").addEventListener("click", ()=>{children.splice(idx,1); renderChildrenInputs(); renderPreviews();});
+  });
+}
+const addChildEl = document.getElementById("addChild");
+if(addChildEl) addChildEl.addEventListener("click", ()=>{
+  children.push({fio:"",gender:"",date:""});
+  renderChildrenInputs();
+});
+
+function stacked(labelTxt, value){
+  return `<div class="stk-label">${esc(labelTxt)}</div><div class="stk-val">${cell(value)}</div>`;
+}
+function idBoxes(str, count){
+  const chars = (str||"").toUpperCase().split("");
+  let out = "";
+  for(let i=0;i<count;i++){
+    const ch = chars[i];
+    const val = (ch && ch !== " ") ? esc(ch) : "&nbsp;";
+    out += `<td>${val}</td>`;
+  }
+  return `<table class="id-table"><tr>${out}</tr></table>`;
+}
+function childrenMiniTable(list, minBlankRows, genderOpts){
+  const rows = list.length ? list : [];
+  const blanksNeeded = Math.max(0, minBlankRows - rows.length);
+  const opts = g => `<td class="opt-center" style="font-size:13px; white-space:nowrap;">${optSpan('муж. — 1',g,'м')}, ${optSpan('жен. — 2',g,'ж')}</td>`;
+  const gCell = c => genderOpts ? opts(c.gender) : `<td>${cell(c.gender)}</td>`;
+  let body = rows.map(c => `<tr><td>${cell(c.fio)}</td>${gCell(c)}<td>${cell(c.date)}</td></tr>`).join("");
+  for(let i=0;i<blanksNeeded;i++){ body += `<tr><td>&nbsp;</td>${genderOpts ? opts("") : "<td>&nbsp;</td>"}<td>&nbsp;</td></tr>`; }
+  const cols = genderOpts ? '<colgroup><col style="width:54%;"><col style="width:22%;"><col style="width:24%;"></colgroup>' : '';
+  return `<table class="children-mini">${cols}<tr><th>Фамилия, собственное имя, отчество</th><th>Пол${genderOpts ? " (подчеркнуть)" : ""}</th><th>Дата рождения</th></tr>${body}</table>`;
+}
+
+function renderF19(d){
+  const t1 = document.getElementById("tbl-f19-p1");
+  const t2 = document.getElementById("tbl-f19-p2");
+  if(t1){
+    t1.innerHTML = `
+      <colgroup>
+        <col style="width:30%;">
+        <col style="width:23.33%;">
+        <col style="width:23.33%;">
+        <col style="width:23.34%;">
+      </colgroup>
+      <tr><td class="doc-header-code">П</td><td colspan="3" class="doc-header-title">Адресный листок прибытия</td></tr>
+      <tr><td class="label">Идентификационный номер</td><td colspan="3" class="id-cell">${idBoxes(d.idNumber,14)}</td></tr>
+      <tr><td class="label">1. Фамилия</td><td colspan="3" class="val">${cell(d.surname)}</td></tr>
+      <tr><td class="label">2. Собственное имя</td><td colspan="3" class="val">${cell(d.firstname)}</td></tr>
+      <tr><td class="label">3. Отчество</td><td colspan="3" class="val">${cell(d.patronymic)}</td></tr>
+      <tr><td class="label">4. Дата рождения</td><td class="val">${cell(d.birthDay)}</td><td class="val">${cell(d.birthMonth)}</td><td class="val">${cell(d.birthYear)}</td></tr>
+
+      <tr><td class="label" rowspan="4">5. Место<br>рождения</td><td class="sub">обл.(край, республика)</td><td colspan="2" class="val">${cell(d.birthRegion)}</td></tr>
+      <tr><td class="sub">район</td><td colspan="2" class="val">${cell(d.birthDistrict)}</td></tr>
+      <tr><td class="sub">город (пгт)</td><td colspan="2" class="val">${cell(d.birthCity)}</td></tr>
+      <tr><td class="sub">село (деревня)</td><td colspan="2" class="val">${cell(d.birthVillage)}</td></tr>
+
+      <tr><td class="label">6. Пол</td><td>${optSpan('м.',d.gender,'м')} &nbsp; ${optSpan('ж.',d.gender,'ж')}</td><td class="label">7. Гражданство</td><td class="val">${cell(d.citizenship)}</td></tr>
+
+      <tr><td class="label" rowspan="6">8. Место<br>жительства</td><td class="sub">обл.(край, республика)</td><td colspan="2" class="val">${cell(d.newRegion)}</td></tr>
+      <tr><td class="sub">район</td><td colspan="2" class="val">${cell(d.newDistrict)}</td></tr>
+      <tr><td class="sub">город (пгт)</td><td colspan="2" class="val">${cell(d.newCity)}</td></tr>
+      <tr><td class="sub">село (деревня)</td><td colspan="2" class="val">${cell(d.newVillage)}</td></tr>
+      <tr><td class="sub">улица</td><td colspan="2" class="val">${cell(d.newStreet)}</td></tr>
+      <tr><td colspan="3" class="split-cell">
+        <table class="split-table"><tr>
+          <td class="sub" style="width:14%;">дом</td><td class="val" style="width:19.33%;">${cell(d.newHouse)}</td>
+          <td class="sub" style="width:14%;">корпус</td><td class="val" style="width:19.33%;">${cell(d.newKorpus)}</td>
+          <td class="sub" style="width:14%;">квартира</td><td class="val" style="width:20.34%;">${cell(d.newFlat)}</td>
+        </tr></table>
+      </td></tr>
+
+      <tr><td colspan="4" class="center-org">${cell(d.newRuvd)}</td></tr>
+      <tr><td colspan="4" class="sub-label-center">указать орган, оформивший регистрацию</td></tr>
+
+      <tr><td class="label" rowspan="5">9. Откуда<br>прибыл и когда</td><td class="sub">обл.(край, республика)</td><td colspan="2" class="val">${cell(d.oldRegion)}</td></tr>
+      <tr><td class="sub">район</td><td colspan="2" class="val">${cell(d.oldDistrict)}</td></tr>
+      <tr><td class="sub">город (пгт)</td><td colspan="2" class="val">${cell(d.oldCity)}</td></tr>
+      <tr><td class="sub">село (деревня)</td><td colspan="2" class="val">${cell(d.oldVillage)}</td></tr>
+      <tr><td class="sub">дата прибытия</td><td colspan="2" class="split-cell">
+        <table class="split-table"><tr>
+          <td class="val" style="width:33.33%; text-align:center;">${cell((d.arrivalDate||'').split('.')[0])}</td>
+          <td class="val" style="width:33.33%; text-align:center;">${cell((d.arrivalDate||'').split('.')[1])}</td>
+          <td class="val" style="width:33.34%; text-align:center;">${cell((d.arrivalDate||'').split('.')[2])}</td>
+        </tr></table>
+      </td></tr>
+
+      <tr><td colspan="2" class="label">Переехал в том же населенном пункте с улицы</td><td colspan="2" class="val">${cell(d.oldStreetMinsk)}</td></tr>
+      <tr><td colspan="4" class="split-cell">
+        <table class="split-table"><tr>
+          <td class="sub" style="width:12%;">дом</td><td class="val" style="width:21.33%;">${cell(d.oldHouseMinsk)}</td>
+          <td class="sub" style="width:12%;">корпус</td><td class="val" style="width:21.33%;">${cell(d.oldKorpusMinsk)}</td>
+          <td class="sub" style="width:12%;">квартира</td><td class="val" style="width:22.01%;">${cell(d.oldFlatMinsk)}</td>
+        </tr></table>
+      </td></tr>
+      <tr><td colspan="4" class="split-cell">
+        <table class="split-table"><tr>
+          <td class="label" style="width:36%; white-space:nowrap; font-size:11.5px;">Изменил фамилию, имя или отчество с</td>
+          <td class="val" style="width:64%;">${cell(d.nameChangedFrom)}</td>
+        </tr></table>
+      </td></tr>
+      <tr><td colspan="4" class="sub-label">указать прежние данные</td></tr>
+      <tr><td class="label">Другие причины</td><td colspan="3" class="val">${cell(d.otherReasons)}</td></tr>
+    `;
+  }
+
+  if(t2){
+    const passIssuerParts = (d.passIssuer || '').split('\n');
+    const passIssuer1 = passIssuerParts[0] || '';
+    const passIssuer2 = passIssuerParts.slice(1).join(' ') || '';
+
+    t2.innerHTML = `
+      <colgroup>
+        <col style="width:30%;">
+        <col style="width:23.33%;">
+        <col style="width:23.33%;">
+        <col style="width:23.34%;">
+      </colgroup>
+      <tr><td class="label">10. Цель приезда</td><td colspan="3" class="val">${cell(d.purpose)}</td></tr>
+      <tr><td colspan="4" class="sub-label">на работу, учебу, к месту жительства и т.п. и на какой срок</td></tr>
+      <tr><td colspan="4" class="val">${cell(d.purposeTerm)}</td></tr>
+
+      <tr><td class="label">11. Где и кем работает</td><td colspan="3" class="val" style="white-space:normal; overflow-wrap:anywhere;">${cell((d.workPlace||'').split('\n')[0])}</td></tr>
+      <tr><td colspan="4" class="sub-label">если не работает, то указать: пенсионер, учащийся, иждивенец и т.п.</td></tr>
+      <tr><td colspan="4" class="val" style="text-align:center; white-space:normal; overflow-wrap:anywhere;">${(d.workPlace||'').split('\n').slice(1).join(' ') ? cell((d.workPlace||'').split('\n').slice(1).join(' ')) : '&nbsp;'}</td></tr>
+      <tr><td colspan="4">&nbsp;</td></tr>
+
+      <tr><td colspan="4" class="split-cell">
+        <table class="split-table"><tr>
+          <td class="label" style="width:38%; padding-top:15px; padding-bottom:15px;">12. Паспорт, вид на жительство, серия</td>
+          <td class="val" style="width:12%; padding-top:15px; padding-bottom:15px;">${cell(d.passSeries)}</td>
+          <td class="sub" style="width:12%; text-align:center; padding-top:15px; padding-bottom:15px;">номер</td>
+          <td class="val" style="width:24%; padding-top:15px; padding-bottom:15px;">${cell(d.passNumber)}</td>
+          <td class="sub" style="width:14%; text-align:center; padding-top:15px; padding-bottom:15px;">выдан</td>
+        </tr></table>
+      </td></tr>
+      <tr><td colspan="4" class="center-org" style="padding-top:5px; padding-bottom:5px;">${cell(passIssuer1)}</td></tr>
+      <tr><td colspan="4" class="sub-label">наименование органа внутренних дел</td></tr>
+      <tr><td colspan="4" class="split-cell">
+        <table class="split-table"><tr>
+          <td class="center-org" style="width:70%; border:none; border-right:1px solid var(--paper-line); font-size:17px; text-align:center; padding-top:4px; padding-bottom:4px;">${passIssuer2 ? cell(passIssuer2) : '&nbsp;'}</td>
+          <td class="val" style="width:10%; text-align:center;">${cell(d.passDay)}</td>
+          <td class="val" style="width:10%; text-align:center;">${cell(d.passMonth)}</td>
+          <td class="val" style="width:10%; text-align:center;">${cell(d.passYear)}</td>
+        </tr></table>
+      </td></tr>
+
+      <tr><td colspan="4" class="label" style="padding-top:15px; padding-bottom:15px;">13. Вместе с ним (ней) прибыли дети до 14 лет, не имеющие паспортов, видов на жительство:</td></tr>
+      <tr><td colspan="4">${childrenMiniTable(d.children,8)}</td></tr>
+      <tr><td colspan="4" class="note"><b>Примечание.</b> Дети вносятся в адресный листок прибытия только одного из родителей.</td></tr>
+      <tr><td colspan="4">&nbsp;</td></tr>
+
+      <tr><td class="label">14. Листок составлен</td><td colspan="3" class="val">${cell(d.compiledDate)}</td></tr>
+      <tr><td class="sub">Подпись должностного лица</td><td colspan="3" class="val">${cell(d.compiledByName)}</td></tr>
+      <tr><td colspan="4">&nbsp;</td></tr>
+      <tr><td colspan="4" class="label">15. Сведения проверил и регистрацию оформил</td></tr>
+      <tr><td colspan="2">&nbsp;</td><td colspan="2">&nbsp;</td></tr>
+      <tr><td colspan="2" class="sub-label" style="font-style:normal;">дата</td><td colspan="2" class="sub-label" style="font-style:normal;">подпись</td></tr>
+    `;
+  }
+}
+
+function renderF24(d){
+  const workPlaceParts = (d.workPlace || '').split('\n');
+  const workPlace1 = workPlaceParts[0] || '';
+  const workPlace2 = workPlaceParts.slice(1).join(' ') || '';
+  const t1 = document.getElementById("tbl-f24-p1");
+  const t2 = document.getElementById("tbl-f24-p2");
+  t1.innerHTML = `
+    <colgroup>
+      <col style="width:30%;">
+      <col style="width:23.33%;">
+      <col style="width:23.33%;">
+      <col style="width:23.34%;">
+    </colgroup>
+    <tr><td class="doc-header-code">П</td><td colspan="3" class="doc-header-title">Талон миграционного учёта<br>к адресному листку прибытия</td></tr>
+    <tr><td class="label">1. Фамилия</td><td colspan="3" class="val">${cell(d.surname)}</td></tr>
+    <tr><td class="label">2. Собственное имя</td><td colspan="3" class="val">${cell(d.firstname)}</td></tr>
+    <tr><td class="label">3. Отчество</td><td colspan="3" class="val">${cell(d.patronymic)}</td></tr>
+    <tr><td class="label">4. Дата рождения</td><td class="val">${cell(d.birthDay)}</td><td class="val">${cell(d.birthMonth)}</td><td class="val">${cell(d.birthYear)}</td></tr>
+
+    <tr><td class="label" rowspan="4">5. Место<br>рождения</td><td class="sub">обл.(край, республика)</td><td colspan="2" class="val">${cell(d.birthRegion)}</td></tr>
+    <tr><td class="sub">район</td><td colspan="2" class="val">${cell(d.birthDistrict)}</td></tr>
+    <tr><td class="sub">город (пгт)</td><td colspan="2" class="val">${cell(d.birthCity)}</td></tr>
+    <tr><td class="sub">село (деревня)</td><td colspan="2" class="val">${cell(d.birthVillage)}</td></tr>
+
+    <tr><td class="label">6. Пол (подчеркнуть)</td><td>${optSpan('м.',d.gender,'м')} &nbsp; ${optSpan('ж.',d.gender,'ж')}</td><td class="label">7. Национальность</td><td class="val">${cell(d.nationality)}</td></tr>
+    <tr><td class="label">8. Гражданство</td><td colspan="3" class="val">${cell(d.citizenship)}</td></tr>
+
+    <tr><td class="label" rowspan="4">9. Место<br>жительства</td><td class="sub">обл.(республика)</td><td colspan="2"></td></tr>
+    <tr><td class="sub">район</td><td colspan="2" class="val">${cell(d.newDistrict)}</td></tr>
+    <tr><td class="sub">город (пгт)</td><td colspan="2" class="val">${cell(d.newCity)}</td></tr>
+    <tr><td class="sub">село (деревня)</td><td colspan="2" class="val">${cell(d.newVillage)}</td></tr>
+
+    <tr><td class="label" rowspan="6">10. Откуда<br>прибыл и когда</td><td class="sub">обл.(край, республика)</td><td colspan="2" class="val">${cell(d.oldRegion)}</td></tr>
+    <tr><td class="sub">район</td><td colspan="2" class="val">${cell(d.oldDistrict)}</td></tr>
+    <tr><td class="sub">город (пгт)</td><td colspan="2" class="val">${cell(d.oldCity)}</td></tr>
+    <tr><td class="sub">село (деревня)</td><td colspan="2" class="val">${cell(d.oldVillage)}</td></tr>
+    <tr><td colspan="3" class="split-cell kp">
+      <table class="split-table"><tr>
+        <td class="sub kp" style="width:33.34%;">дата прибытия</td><td class="val kp" style="width:22.22%; text-align:center;">${cell((d.arrivalDate||'').split('.')[0])}</td><td class="val kp" style="width:22.22%; text-align:center;">${cell((d.arrivalDate||'').split('.')[1])}</td><td class="val kp" style="width:22.22%; text-align:center;">${cell((d.arrivalDate||'').split('.')[2])}</td>
+      </tr></table>
+    </td></tr>
+    <tr><td colspan="3" class="split-cell kp">
+      <table class="split-table"><tr>
+        <td class="sub kp" style="width:33.34%;">проживал там с</td><td class="val kp" style="width:22.22%; text-align:center;">${cell((d.livedSince||'').split('.')[0])}</td><td class="val kp" style="width:22.22%; text-align:center;">${cell((d.livedSince||'').split('.')[1])}</td><td class="val kp" style="width:22.22%; text-align:center;">${cell((d.livedSince||'').split('.')[2])}</td>
+      </tr></table>
+    </td></tr>
+
+    <tr><td colspan="2" class="label">11. Цель приезда (подчеркнуть)</td><td class="opt-center">${optSpan('на работу — 1',d.purposeCode,'work')}</td><td class="opt-center">${optSpan('на обучение — 2',d.purposeCode,'study')}</td></tr>
+    <tr><td class="label">другая цель (указать)</td><td colspan="3" class="val">${cell(d.purposeOtherText)}</td></tr>
+    <tr><td class="label">на какой срок</td><td colspan="3" class="val">${cell(d.purposeTerm)}</td></tr>
+
+  `;
+
+  t2.innerHTML = `
+    <colgroup>
+      <col style="width:30%;">
+      <col style="width:23.33%;">
+      <col style="width:23.33%;">
+      <col style="width:23.34%;">
+    </colgroup>
+
+    <tr><td colspan="4" class="split-cell">
+      <table class="split-table"><tr>
+        <td class="label" style="width:60%; white-space:nowrap;">12. Где и кем работал по прежнему месту жительства</td>
+        <td class="val" style="width:40%; white-space:normal; overflow-wrap:anywhere;">${cell(workPlace1)}</td>
+      </tr></table>
+    </td></tr>
+    <tr><td colspan="4" class="sub-label" style="font-size:8.5px; white-space:nowrap; padding-left:2px; padding-right:2px;">наименование предприятия, организации, учреждения, должности; если не работает, то указать: пенсионер, учащийся, иждивенец и т.п</td></tr>
+    <tr><td colspan="4" class="val" style="text-align:center; white-space:normal; overflow-wrap:anywhere;">${workPlace2 ? cell(workPlace2) : '&nbsp;'}</td></tr>
+    <tr><td colspan="4">&nbsp;</td></tr>
+
+    <tr><td colspan="4" class="split-cell">
+      <table class="split-table">
+        <tr>
+          <td class="label" style="width:33.33%; border-bottom:1px solid var(--paper-line); text-align:left; padding:3px 7px 4px; white-space:nowrap; font-size:13px;">13. Образование (подчеркнуть)</td>
+          <td class="opt-center" style="width:33.33%; text-align:left; padding:8px 7px 9px; white-space:nowrap; font-size:13px; border-bottom:1px solid var(--paper-line);">${optSpan('высшее — 1',d.education,'1')}</td><td class="opt-center" style="width:33.33%; text-align:left; padding:8px 7px 9px; white-space:nowrap; font-size:13px; border-bottom:1px solid var(--paper-line);">${optSpan('среднее специальное — 2',d.education,'2')}</td>
+        </tr>
+        <tr><td class="opt-center" style="text-align:left; padding:8px 7px 9px; white-space:nowrap; font-size:13px; border-bottom:1px solid var(--paper-line);">${optSpan('профессионально-техническое — 3',d.education,'3')}</td><td class="opt-center" style="text-align:left; padding:8px 7px 9px; white-space:nowrap; font-size:13px; border-bottom:1px solid var(--paper-line);">${optSpan('общее среднее — 4',d.education,'4')}</td><td class="opt-center" style="text-align:left; padding:8px 7px 9px; white-space:nowrap; font-size:13px; border-bottom:1px solid var(--paper-line);">${optSpan('общее базовое — 5',d.education,'5')}</td></tr>
+        <tr><td class="opt-center" style="text-align:left; padding:8px 7px 9px; white-space:nowrap; font-size:13px;">${optSpan('общее начальное — 6',d.education,'6')}</td><td class="opt-center" colspan="2" style="text-align:left; padding:8px 7px 9px; white-space:nowrap; font-size:13px;">${optSpan('не имеет начального — 7',d.education,'7')}</td></tr>
+      </table>
+    </td></tr>
+    <tr><td colspan="4" class="split-cell">
+      <table class="split-table">
+        <tr>
+          <td class="label" style="width:33.33%; border-bottom:1px solid var(--paper-line); text-align:left; padding:8px 3px 9px 5px; white-space:nowrap; font-size:11.5px; background:#26231f3d;">14. Семейное положение (подчеркнуть)</td>
+          <td class="opt-center" colspan="2" style="text-align:left; padding:8px 7px 9px; white-space:nowrap; font-size:13px; border-bottom:1px solid var(--paper-line);">${optSpan('состоит в браке — 1',d.marital,'1')}</td>
+        </tr>
+        <tr><td class="opt-center" style="text-align:left; padding:8px 7px 9px; white-space:nowrap; font-size:13px;">${optSpan('никогда не состоял (а) в браке — 2',d.marital,'2')}</td><td class="opt-center" style="text-align:left; padding:8px 7px 9px; white-space:nowrap; font-size:13px;">${optSpan('вдовец (а) — 3',d.marital,'3')}</td><td class="opt-center" style="text-align:left; padding:8px 7px 9px; white-space:nowrap; font-size:13px;">${optSpan('разведен (а) — 4',d.marital,'4')}</td></tr>
+      </table>
+    </td></tr>
+    <tr><td colspan="4" class="split-cell">
+      <table class="split-table">
+        <tr>
+          <td class="label" style="width:60%; background:none; text-align:left; padding:8px 7px 9px; white-space:nowrap; font-size:13px;">Если состоит в браке, то прибыл вместе с супругой(ом)</td>
+          <td class="opt-center" style="width:20%; padding:8px 7px 9px; white-space:nowrap; font-size:13px;">${optSpan('да — 5',d.withSpouse,'да')}</td><td class="opt-center" style="width:20%; padding:8px 7px 9px; white-space:nowrap; font-size:13px;">${optSpan('нет — 6',d.withSpouse,'нет')}</td>
+        </tr>
+      </table>
+    </td></tr>
+
+    <tr><td colspan="3" class="label">15. Вместе с ним (ней) прибыли дети до 14 лет</td><td class="sub" style="text-align:center; padding:0;"><div class="val" style="background:#fff; padding:3px 7px; min-height:16px; border-bottom:1px solid var(--paper-line);">${cell(d.children.length ? String(d.children.length) : "")}</div><div style="padding:3px 7px;">сколько</div></td></tr>
+    <tr><td colspan="4" class="label" style="font-size:9px; font-style:normal; text-align:left; padding:3px 7px; background:#26231f3d;">Сколько — указывается в талоне каждого из родителей, поименно дети вносятся в талон только одного из них</td></tr>
+    <tr><td colspan="4">${childrenMiniTable(d.children,5,true)}</td></tr>
+
+    <tr><td colspan="4">&nbsp;</td></tr>
+    <tr><td class="label">16. Талон составлен</td><td colspan="3" class="val">${cell(d.compiledDate)}</td></tr>
+    <tr><td class="sub">Подпись должностного лица</td><td colspan="3" class="val">${cell(d.compiledByName)}</td></tr>
+      <tr><td colspan="4">&nbsp;</td></tr>
+    <tr><td colspan="4" class="label">17. Сведения проверил и регистрацию оформил</td></tr>
+    <tr><td colspan="2">&nbsp;</td><td colspan="2">&nbsp;</td></tr>
+      <tr><td colspan="2" class="sub-label" style="font-style:normal;">дата</td><td colspan="2" class="sub-label" style="font-style:normal;">подпись</td></tr>
+  `;
+}
+
+function renderF20(d){
+  const t1 = document.getElementById("tbl-f20-p1");
+  const t2 = document.getElementById("tbl-f20-p2");
+  const passIssuerParts = (d.passIssuer || '').split('\n');
+  const passIssuer1 = passIssuerParts[0] || '';
+  const passIssuer2 = passIssuerParts.slice(1).join(' ') || '';
+
+  t1.innerHTML = `
+    <colgroup>
+      <col style="width:30%;">
+      <col style="width:23.33%;">
+      <col style="width:23.33%;">
+      <col style="width:23.34%;">
+    </colgroup>
+    <tr><td class="doc-header-code">В</td><td colspan="3" class="doc-header-title">Адресный листок убытия</td></tr>
+    <tr><td class="label">Идентификационный номер</td><td colspan="3" class="id-cell">${idBoxes(d.idNumber,14)}</td></tr>
+    <tr><td class="label">1. Фамилия</td><td colspan="3" class="val">${cell(d.surname)}</td></tr>
+    <tr><td class="label">2. Собственное имя</td><td colspan="3" class="val">${cell(d.firstname)}</td></tr>
+    <tr><td class="label">3. Отчество</td><td colspan="3" class="val">${cell(d.patronymic)}</td></tr>
+    <tr><td class="label">4. Дата рождения</td><td class="val">${cell(d.birthDay)}</td><td class="val">${cell(d.birthMonth)}</td><td class="val">${cell(d.birthYear)}</td></tr>
+
+    <tr><td class="label" rowspan="4">5. Место<br>рождения</td><td class="sub">обл.(край, республика)</td><td colspan="2" class="val">${cell(d.birthRegion)}</td></tr>
+    <tr><td class="sub">район</td><td colspan="2" class="val">${cell(d.birthDistrict)}</td></tr>
+    <tr><td class="sub">город (пгт)</td><td colspan="2" class="val">${cell(d.birthCity)}</td></tr>
+    <tr><td class="sub">село (деревня)</td><td colspan="2" class="val">${cell(d.birthVillage)}</td></tr>
+
+    <tr><td class="label">6. Пол</td><td>${optSpan('м.',d.gender,'м')} &nbsp; ${optSpan('ж.',d.gender,'ж')}</td><td class="label">7. Гражданство</td><td class="val">${cell(d.citizenship)}</td></tr>
+
+    <tr><td class="label" rowspan="4">8. Откуда прибыл<br>в данную местность<br>и когда</td><td class="sub">обл.(край, республика)</td><td colspan="2" class="val">&nbsp;</td></tr>
+    <tr><td class="sub">район</td><td colspan="2" class="val">&nbsp;</td></tr>
+    <tr><td class="sub">город (пгт)</td><td colspan="2" class="val">&nbsp;</td></tr>
+    <tr><td class="sub">дата прибытия</td><td colspan="2" class="val">&nbsp;</td></tr>
+
+    <tr><td class="label" rowspan="6">9. Проживал<br>по адресу</td><td class="sub">обл.(край, республика)</td><td colspan="2" class="val">${cell(d.oldRegion)}</td></tr>
+    <tr><td class="sub">район</td><td colspan="2" class="val">${cell(d.oldDistrict)}</td></tr>
+    <tr><td class="sub">город (пгт)</td><td colspan="2" class="val">${cell(d.oldCity)}</td></tr>
+    <tr><td class="sub">село (деревня)</td><td colspan="2" class="val">${cell(d.oldVillage)}</td></tr>
+    <tr><td class="sub">улица</td><td colspan="2" class="val">${cell(d.oldStreet)}</td></tr>
+    <tr><td colspan="3" class="split-cell">
+      <table class="split-table"><tr>
+        <td class="sub" style="width:14%;">дом</td><td class="val" style="width:19.33%;">${cell(d.oldHouse)}</td>
+        <td class="sub" style="width:14%;">корпус</td><td class="val" style="width:19.33%;">${cell(d.oldKorpus)}</td>
+        <td class="sub" style="width:14%;">квартира</td><td class="val" style="width:20.34%;">${cell(d.oldFlat)}</td>
+      </tr></table>
+    </td></tr>
+
+    <tr><td colspan="4" class="center-org">${cell(d.oldRuvd)}</td></tr>
+    <tr><td colspan="4" class="sub-label">указать орган, которым была оформлена отметка об убытии с места</td></tr>
+
+    <tr><td class="label" rowspan="4">10. Куда убыл</td><td class="sub">обл.(край, республика)</td><td colspan="2" class="val">${cell(d.newRegion)}</td></tr>
+    <tr><td class="sub">район</td><td colspan="2" class="val">${cell(d.newDistrict)}</td></tr>
+    <tr><td class="sub">город (пгт)</td><td colspan="2" class="val">${cell(d.newCity)}</td></tr>
+    <tr><td class="sub">село (деревня)</td><td colspan="2" class="val">${cell(d.newVillage)}</td></tr>
+
+    <tr><td colspan="2" class="label">Переехал в том же населенном пункте на улицу</td><td colspan="2" class="val">${cell(d.oldStreetOblast)}</td></tr>
+    <tr><td colspan="4" class="split-cell">
+      <table class="split-table"><tr>
+        <td class="sub" style="width:12%;">дом</td><td class="val" style="width:21.33%;">${cell(d.oldHouseOblast)}</td>
+        <td class="sub" style="width:12%;">корпус</td><td class="val" style="width:21.33%;">${cell(d.oldKorpusOblast)}</td>
+        <td class="sub" style="width:12%;">квартира</td><td class="val" style="width:22.01%;">${cell(d.oldFlatOblast)}</td>
+      </tr></table>
+    </td></tr>
+    <tr><td colspan="4" class="split-cell">
+      <table class="split-table"><tr>
+        <td class="label" style="width:36%; white-space:nowrap; font-size:11.5px;">Изменил фамилию, имя или отчество на</td>
+        <td class="val" style="width:64%;">${cell(d.nameChangedFrom)}</td>
+      </tr></table>
+    </td></tr>
+    <tr><td colspan="4" class="sub-label">указать новые данные</td></tr>
+    <tr><td class="label">Другие причины</td><td colspan="3" class="val">${cell(d.otherReasons)}</td></tr>
+
+  `;
+
+  t2.innerHTML = `
+    <colgroup>
+      <col style="width:30%;">
+      <col style="width:23.33%;">
+      <col style="width:23.33%;">
+      <col style="width:23.34%;">
+    </colgroup>
+    <tr><td class="label">11. Цель выезда</td><td colspan="3" class="val">${cell(d.purpose)}</td></tr>
+    <tr><td colspan="4" class="sub-label">на работу, учебу, к месту жительства и т.п. и на какой срок</td></tr>
+    <tr><td colspan="4" class="val">${cell(d.purposeTerm)}</td></tr>
+
+    <tr><td class="label">12. Где и кем работает</td><td colspan="3" class="val" style="white-space:normal; overflow-wrap:anywhere;">${cell((d.workPlace||'').split('\n')[0])}</td></tr>
+    <tr><td colspan="4" class="sub-label">если не работает, то указать: пенсионер, учащийся, иждивенец и т.п.</td></tr>
+    <tr><td colspan="4" class="val" style="text-align:center; white-space:normal; overflow-wrap:anywhere;">${(d.workPlace||'').split('\n').slice(1).join(' ') ? cell((d.workPlace||'').split('\n').slice(1).join(' ')) : '&nbsp;'}</td></tr>
+    <tr><td colspan="4">&nbsp;</td></tr>
+
+    <tr><td colspan="4" class="split-cell">
+      <table class="split-table"><tr>
+        <td class="label" style="width:38%; padding-top:15px; padding-bottom:15px;">13. Паспорт, вид на жительство, серия</td>
+        <td class="val" style="width:12%; padding-top:15px; padding-bottom:15px;">${cell(d.passSeries)}</td>
+        <td class="sub" style="width:12%; text-align:center; padding-top:15px; padding-bottom:15px;">номер</td>
+        <td class="val" style="width:24%; padding-top:15px; padding-bottom:15px;">${cell(d.passNumber)}</td>
+        <td class="sub" style="width:14%; text-align:center; padding-top:15px; padding-bottom:15px;">выдан</td>
+      </tr></table>
+    </td></tr>
+    <tr><td colspan="4" class="center-org" style="padding-top:5px; padding-bottom:5px;">${cell(passIssuer1)}</td></tr>
+    <tr><td colspan="4" class="sub-label">наименование органа внутренних дел</td></tr>
+    <tr><td colspan="4" class="split-cell">
+      <table class="split-table"><tr>
+        <td class="center-org" style="width:70%; border:none; border-right:1px solid var(--paper-line); font-size:17px; text-align:center; padding-top:4px; padding-bottom:4px;">${passIssuer2 ? cell(passIssuer2) : '&nbsp;'}</td>
+        <td class="val" style="width:10%; text-align:center;">${cell(d.passDay)}</td>
+        <td class="val" style="width:10%; text-align:center;">${cell(d.passMonth)}</td>
+        <td class="val" style="width:10%; text-align:center;">${cell(d.passYear)}</td>
+      </tr></table>
+    </td></tr>
+
+    <tr><td colspan="4" class="label" style="padding-top:15px; padding-bottom:15px;">14. Вместе с ним (ней) убыли дети до 14 лет, не имеющие паспортов, видов на жительство:</td></tr>
+    <tr><td colspan="4">${childrenMiniTable(d.children,11)}</td></tr>
+    <tr><td colspan="4" class="note"><b>Примечание.</b> Дети вносятся в адресный листок убытия только одного из родителей.</td></tr>
+      <tr><td colspan="4">&nbsp;</td></tr>
+
+    <tr><td class="label">15. Листок составлен</td><td colspan="3" class="val">${cell(d.compiledDate)}</td></tr>
+    <tr><td class="sub">Подпись должностного лица</td><td colspan="3" class="val">${cell(d.compiledByName)}</td></tr>
+      <tr><td colspan="4">&nbsp;</td></tr>
+    <tr><td colspan="4" class="label">16. Сведения проверил и снятие с регистрационного учета оформил</td></tr>
+    <tr><td colspan="2">&nbsp;</td><td colspan="2">&nbsp;</td></tr>
+      <tr><td colspan="2" class="sub-label" style="font-style:normal;">дата</td><td colspan="2" class="sub-label" style="font-style:normal;">подпись</td></tr>
+  `;
+}
+
+let canAutoSave = false;
+
+function autoSave(){
+  if(!canAutoSave) return;
+  try {
+    const d = collectData();
+    localStorage.setItem('migration_form_autosave', JSON.stringify(d));
+  } catch(e) {}
+}
+
+function restoreSavedData(){
+  try {
+    const raw = localStorage.getItem('migration_form_autosave');
+    if(!raw) return false;
+    const data = JSON.parse(raw);
+    if(data && typeof data === 'object'){
+      fillData(data);
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+function renderPreviews(){
+  const d = collectData();
+  renderF19(d); renderF24(d); renderF20(d);
+  autoSave();
+}
+
+// live update
+document.querySelectorAll('.form-col input, .form-col select, .form-col textarea').forEach(el=>{
+  el.addEventListener('input', renderPreviews);
+  el.addEventListener('change', renderPreviews);
+});
+
+// idNumber validation
+const idNumberInput = document.getElementById('idNumber');
+const idNumberWarn = document.getElementById('idNumberWarn');
+
+function validateIdNumber(){
+  if(!idNumberInput || !idNumberWarn) return;
+  const raw = idNumberInput.value;
+  if(!raw){
+    idNumberWarn.textContent = '';
+    idNumberWarn.classList.remove('visible');
+    idNumberInput.classList.remove('input-invalid');
+    return;
+  }
+
+  if(/[а-яёА-ЯЁ]/i.test(raw)){
+    idNumberWarn.textContent = 'Буквы должны быть только латинскими (A-Z). Обнаружена кириллица.';
+    idNumberWarn.classList.add('visible');
+    idNumberInput.classList.add('input-invalid');
+    return;
+  }
+
+  if(/[^a-zA-Z0-9]/.test(raw)){
+    idNumberWarn.textContent = 'Допустимы только цифры и латинские буквы (A-Z).';
+    idNumberWarn.classList.add('visible');
+    idNumberInput.classList.add('input-invalid');
+    return;
+  }
+
+  const upper = raw.toUpperCase();
+  if(raw !== upper){
+    const s = idNumberInput.selectionStart, e = idNumberInput.selectionEnd;
+    idNumberInput.value = upper;
+    if(s !== null && e !== null) idNumberInput.setSelectionRange(s, e);
+  }
+
+  if(document.activeElement !== idNumberInput && upper.length < 14){
+    idNumberWarn.textContent = `Номер должен состоять из 14 символов (сейчас: ${upper.length}).`;
+    idNumberWarn.classList.add('visible');
+    idNumberInput.classList.add('input-invalid');
+    return;
+  }
+
+  idNumberWarn.textContent = '';
+  idNumberWarn.classList.remove('visible');
+  idNumberInput.classList.remove('input-invalid');
+}
+
+if(idNumberInput){
+  idNumberInput.addEventListener('input', validateIdNumber);
+  idNumberInput.addEventListener('blur', validateIdNumber);
+  idNumberInput.addEventListener('focus', validateIdNumber);
+}
+
+// Day / Month / Year restrictions (digits only, max length)
+['birthDay', 'birthMonth', 'passDay', 'passMonth'].forEach(id => {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.addEventListener('input', () => {
+    const cleaned = el.value.replace(/\D/g, '').slice(0, 2);
+    if(el.value !== cleaned) el.value = cleaned;
+  });
+});
+
+['birthYear', 'passYear'].forEach(id => {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.addEventListener('input', () => {
+    const cleaned = el.value.replace(/\D/g, '').slice(0, 4);
+    if(el.value !== cleaned) el.value = cleaned;
+  });
+});
+
+// compiledDate calendar & digits-only manual entry
+const compiledDateInput = document.getElementById('compiledDate');
+const compiledDateNative = document.getElementById('compiledDatePickerNative');
+
+function initCompiledDateToday(){
+  const today = new Date();
+  const dd = String(today.getDate()).padStart(2, '0');
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const yyyy = today.getFullYear();
+  if(compiledDateInput && !compiledDateInput.value){
+    compiledDateInput.value = `${dd}.${mm}.${yyyy}`;
+  }
+  if(compiledDateNative && !compiledDateNative.value){
+    compiledDateNative.value = `${yyyy}-${mm}-${dd}`;
+  }
+}
+
+if(compiledDateNative && compiledDateInput){
+  compiledDateNative.addEventListener('change', () => {
+    if(!compiledDateNative.value) return;
+    const parts = compiledDateNative.value.split('-');
+    if(parts.length === 3){
+      compiledDateInput.value = `${parts[2]}.${parts[1]}.${parts[0]}`;
+      compiledDateInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+}
+
+if(compiledDateInput){
+  compiledDateInput.addEventListener('input', () => {
+    const digits = compiledDateInput.value.replace(/\D/g, '').slice(0, 8);
+    let formatted = '';
+    if(digits.length > 4){
+      formatted = digits.slice(0, 2) + '.' + digits.slice(2, 4) + '.' + digits.slice(4);
+    } else if(digits.length > 2){
+      formatted = digits.slice(0, 2) + '.' + digits.slice(2);
+    } else {
+      formatted = digits;
+    }
+    if(compiledDateInput.value !== formatted){
+      compiledDateInput.value = formatted;
+    }
+    if(digits.length === 8 && compiledDateNative){
+      const d = digits.slice(0, 2), m = digits.slice(2, 4), y = digits.slice(4, 8);
+      compiledDateNative.value = `${y}-${m}-${d}`;
+    }
+  });
+}
+
+initCompiledDateToday();
+
+// tabs
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.sheet').forEach(s=>{s.style.display='none'; s.classList.remove('print-target');});
+    const target = document.getElementById('sheet-'+btn.dataset.tab);
+    target.style.display = 'block';
+    target.classList.add('print-target');
+  });
+});
+
+const printFormInputs = Array.from(document.querySelectorAll('[data-print-form]'));
+const printButton = document.getElementById('printBtn');
+const printAllFormsInput = document.getElementById('printAllForms');
+
+function updatePrintSelection(){
+  const selectedSheets = [];
+  printFormInputs.forEach(input=>{
+    const sheet = document.getElementById('sheet-' + input.dataset.printForm);
+    if(!sheet) throw new Error(`Не найдена форма для печати: ${input.dataset.printForm}`);
+    sheet.classList.toggle('print-selected', input.checked);
+    if(input.checked) selectedSheets.push(sheet);
+  });
+  selectedSheets.forEach((sheet,index)=>sheet.classList.toggle('print-selected-after', index > 0));
+  printAllFormsInput.checked = selectedSheets.length === printFormInputs.length;
+  printAllFormsInput.indeterminate = selectedSheets.length > 0 && selectedSheets.length < printFormInputs.length;
+  printButton.disabled = selectedSheets.length === 0;
+}
+
+printFormInputs.forEach(input=>input.addEventListener('change', updatePrintSelection));
+printAllFormsInput.addEventListener('change', ()=>{
+  printFormInputs.forEach(input=>input.checked = printAllFormsInput.checked);
+  updatePrintSelection();
+});
+updatePrintSelection();
+printButton.addEventListener('click', ()=>window.print());
+
+// form actions & district defaults
+function applyDistrictDefaults(){
+  const dEl = document.getElementById('newDistrict');
+  if(dEl && !dEl.value) dEl.value = 'Советский';
+  const cEl = document.getElementById('newCity');
+  if(cEl && !cEl.value) cEl.value = 'Минск';
+  const rEl = document.getElementById('newRuvd');
+  if(rEl && !rEl.value) rEl.value = 'Советское РУВД г. Минска';
+}
+
+const NEW_ADDR_IDS = ['newDistrict','newCity','newStreet','newHouse','newKorpus','newFlat','newRuvd'];
+const OLD_ADDR_IDS = ['oldRegion','oldDistrict','oldCity','oldVillage','oldStreetMinsk','oldHouseMinsk','oldKorpusMinsk','oldFlatMinsk','oldStreetOblast','oldHouseOblast','oldKorpusOblast','oldFlatOblast','oldRuvd'];
+
+['keepNew','keepOld'].forEach(id => {
+  const el = document.getElementById(id);
+  if(!el) return;
+  try { el.checked = localStorage.getItem('migration_' + id) === '1'; } catch(e){}
+  el.addEventListener('change', () => {
+    try { localStorage.setItem('migration_' + id, el.checked ? '1' : '0'); } catch(e){}
+  });
+});
+
+function clearForm(){
+  try { localStorage.removeItem('migration_form_autosave'); } catch(e){}
+
+  const kept = {};
+  const keepIds = [];
+  if(document.getElementById('keepNew')?.checked) keepIds.push(...NEW_ADDR_IDS);
+  if(document.getElementById('keepOld')?.checked) keepIds.push(...OLD_ADDR_IDS);
+  keepIds.forEach(id => { const el = document.getElementById(id); if(el) kept[id] = el.value; });
+
+  document.querySelectorAll('.form-col input[type=text], .form-col input[type=date], .form-col textarea').forEach(i => {
+    i.value = '';
+    i.classList.remove('input-invalid');
+  });
+  document.querySelectorAll('.form-col select').forEach(s => s.value = '');
+  document.querySelectorAll('.form-col input[type=radio]').forEach(r => r.checked = false);
+
+  if(idNumberWarn){
+    idNumberWarn.textContent = '';
+    idNumberWarn.classList.remove('visible');
+  }
+
+  children = [];
+  renderChildrenInputs();
+
+  // Reset defaults for Sovetsky district
+  const dEl = document.getElementById('newDistrict');
+  if(dEl) dEl.value = 'Советский';
+  const cEl = document.getElementById('newCity');
+  if(cEl) cEl.value = 'Минск';
+  const rEl = document.getElementById('newRuvd');
+  if(rEl) rEl.value = 'Советское РУВД г. Минска';
+
+  Object.keys(kept).forEach(id => { document.getElementById(id).value = kept[id]; });
+
+  initCompiledDateToday();
+  renderPreviews();
+}
+
+document.getElementById('clearBtn')?.addEventListener('click', clearForm);
+
+// restore saved data if present
+const hasSavedData = restoreSavedData();
+if(!hasSavedData){
+  applyDistrictDefaults();
+}
+if(!val('newRuvd')){
+  const el = document.getElementById('newRuvd');
+  if(el) el.value = 'Советское РУВД г. Минска';
+}
+if(compiledDateNative && compiledDateInput && compiledDateInput.value){
+  const parts = compiledDateInput.value.split('.');
+  if(parts.length === 3) compiledDateNative.value = `${parts[2]}-${parts[1]}-${parts[0]}`;
+}
+validateIdNumber();
+
+renderChildrenInputs();
+renderPreviews();
+canAutoSave = true;
+
+// ---- Address autocomplete ----
+(function(){
+  // Собственный массив улиц для поля «Новое место жительства -> Улица» (можно дополнять/изменять)
+  const CUSTOM_NEW_STREETS = [
+    "Виталия Цвирко",
+    "Будславская",
+    "Александра Воинова",
+    "Иосифа Лангбарда",
+    "Николая Борисевича",
+    "Ивана Науменко",
+    "Геннадия Цитовича",
+    "Ивана Хруцкого"
+  ];
+
+  const g = id => (document.getElementById(id)?.value || '').trim();
+
+  const STREET_PREFIX = /^(улица|ул\.|проспект|просп\.|пр-т|переулок|пер\.|бульвар|б-р|площадь|пл\.|набережная|наб\.|проезд|тупик|аллея|линия|тракт)\s+/i;
+  const STREET_SUFFIX = /\s+(шоссе|тракт|тупик)$/i;
+  function stripStreetType(s){
+    return s.replace(STREET_PREFIX, '').replace(STREET_SUFFIX, '').trim();
+  }
+
+  let dropdown = null, focusedIdx = -1;
+
+  function close(){
+    if(dropdown){ dropdown.remove(); dropdown = null; }
+    focusedIdx = -1;
+  }
+
+  function render(input, items){
+    close();
+    if(!items.length) return;
+    const r = input.getBoundingClientRect();
+    const ul = document.createElement('ul');
+    ul.className = 'ac-dropdown';
+    ul.style.top   = (r.bottom + window.scrollY + 2) + 'px';
+    ul.style.left  = (r.left + window.scrollX) + 'px';
+    ul.style.width = r.width + 'px';
+    items.forEach(s => {
+      const li = document.createElement('li');
+      li.className = 'ac-item'; li.textContent = s;
+      li.addEventListener('mousedown', e => {
+        e.preventDefault();
+        input.value = s;
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+        close();
+      });
+      ul.appendChild(li);
+    });
+    document.body.appendChild(ul);
+    dropdown = ul;
+  }
+
+  // Поиск по локальному массиву без интернета
+  function queryLocal(input, list, autofill){
+    const raw = input.value.trim();
+    if(!raw){ close(); return; }
+    const cleaned = stripStreetType(raw).toLowerCase();
+    const matches = list.filter(item => item.toLowerCase().split(/\s+/).some(w => w.startsWith(cleaned)) || item.toLowerCase().startsWith(cleaned));
+    matches.sort((a, b) => {
+      const aStarts = a.toLowerCase().startsWith(cleaned);
+      const bStarts = b.toLowerCase().startsWith(cleaned);
+      if(aStarts && !bStarts) return -1;
+      if(!aStarts && bStarts) return 1;
+      return a.localeCompare(b, 'ru');
+    });
+    if(autofill && cleaned.length >= 3 && matches.length === 1){
+      input.value = matches[0];
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+      close();
+      return;
+    }
+    render(input, matches.slice(0, 15));
+  }
+
+  function attachKeyHandlers(input){
+    input.setAttribute('autocomplete','off');
+    input.addEventListener('keydown', e => {
+      if(!dropdown) return;
+      const items = dropdown.querySelectorAll('.ac-item');
+      if(e.key === 'ArrowDown'){ e.preventDefault(); focusedIdx = Math.min(focusedIdx+1, items.length-1); }
+      else if(e.key === 'ArrowUp'){ e.preventDefault(); focusedIdx = Math.max(focusedIdx-1, 0); }
+      else if(e.key === 'Enter' && focusedIdx >= 0){ e.preventDefault(); items[focusedIdx].dispatchEvent(new MouseEvent('mousedown')); return; }
+      else if(e.key === 'Escape'){ close(); return; }
+      items.forEach((li,i) => li.classList.toggle('focused', i === focusedIdx));
+    });
+    input.addEventListener('blur', () => setTimeout(close, 160));
+  }
+
+  // Настройка поля newStreet на локальный массив
+  const newStreetInput = document.getElementById('newStreet');
+  if(newStreetInput){
+    attachKeyHandlers(newStreetInput);
+    newStreetInput.addEventListener('input', e => {
+      const deleting = e && e.inputType && e.inputType.startsWith('delete');
+      queryLocal(newStreetInput, CUSTOM_NEW_STREETS, !deleting && !!e.isTrusted);
+    });
+    newStreetInput.addEventListener('focus', () => {
+      if(newStreetInput.value.trim().length >= 1){
+        queryLocal(newStreetInput, CUSTOM_NEW_STREETS);
+      }
+    });
+  }
+
+  document.addEventListener('scroll', close, true);
+})();
+</script>
 </body>
 </html>
