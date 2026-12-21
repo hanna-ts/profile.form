@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link type="text/css" rel="stylesheet" href="./style.css">  
+    <title>Паспортисты</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+      <div class="container__checkboxes">
+        <div class="container__checkbox">
+          
+          <fieldset class="checkbox__item">
+            <legend class="title">Тип регистрации</legend>
+            <div>
+              <input type="checkbox" id="registration" name="registration" checked />
+              <label for="registration">По месту жительства</label>
+            </div>
+            <div>
+              <input type="checkbox" id="reside" name="reside" checked />
+              <label for="reside">По месту пребывания</label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="container__checkbox">
+          <fieldset class="checkbox__item">
+            <legend class="title">Выбытие</legend>
+            <div>
+              <input type="checkbox" id="region" name="region" checked />
+              <label for="region">По области</label>
+            </div>
+            <div>
+              <input type="checkbox" id="city" name="city" checked/>
+              <label for="city">По Минску</label>
+            </div>
+          </fieldset>
+        </div>
+
+      </div>
+
+      <div class="container__items">
+        <form class="items">
+          <div class="item">
+           
+            <legend class="title">Индефикационный номер</legend>
+            <input class="input__id" type="txr" id="id" name="id" checked />
+          
+
+           </div>
+           <div class="item">
+            <p class="title">ФИО</p>
+            <div class="item__name">
+              <label for="fname">Фамилия</label>
+              <input type="text" id="fname" name="fname"><br><br>
+              <label for="sname">Имя</label>
+              <input type="text" id="sname" name="sname"><br><br>
+              <label for="lname">Отчество</label>
+              <input type="text" id="lname" name="lname"><br><br>
+            </div>
+           </div>
+        </form>
+      </div>
+          
+          <div class="container__tables"></div>
+          <button class="button">Печать</button>
+          <button class="button">Очистить</button>
+    </div>
+
+
+    <script src="./script.js"></script>
+</body>
+</html>
